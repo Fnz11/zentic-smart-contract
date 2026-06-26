@@ -59,6 +59,13 @@ contract TicketNFT is ERC721, ERC721URIStorage, AccessControl, ITicketNFT {
         emit TicketBurned(tokenId, block.timestamp);
     }
 
+    function forceBurnTicket(uint256 tokenId) external onlyRole(Roles.BURNER_ROLE) {
+        if (_ownerOf(tokenId) == address(0)) revert TokenDoesNotExist(tokenId);
+        delete _tickets[tokenId];
+        _burn(tokenId);
+        emit TicketBurned(tokenId, block.timestamp);
+    }
+
     function isRedeemed(uint256 tokenId) external view returns (bool) {
         if (_ownerOf(tokenId) == address(0)) revert TokenDoesNotExist(tokenId);
         return _tickets[tokenId].redeemed;

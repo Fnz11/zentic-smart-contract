@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.28;
 
 interface ITicketNFT {
     event TicketMinted(uint256 indexed tokenId, uint256 indexed eventId, uint256 indexed categoryId, address buyer, uint256 timestamp);

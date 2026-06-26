@@ -17,6 +17,7 @@ contract TicketPaymaster is BasePaymaster {
     error InvalidTarget(address target);
     error SelectorNotAllowed(bytes4 selector);
     error GasCostExceedsLimit(uint256 cost, uint256 limit);
+    error InvalidCallDataLength(uint256 length);
 
     ITicketNFT public ticketNFT;
     mapping(bytes4 => bool) public allowedSelectors;
@@ -33,8 +34,8 @@ contract TicketPaymaster is BasePaymaster {
         maxGasCost = 0.01 ether;
     }
 
-    function _validateEntryPointInterface(IEntryPoint) internal virtual override {
-        // Skipped — the canonical EntryPoint is known to be compatible.
+    function _validateEntryPointInterface(IEntryPoint ep) internal view virtual override {
+        require(address(ep) != address(0), "EntryPoint cannot be zero");
     }
 
     function setAllowedSelector(bytes4 selector, bool allowed) external onlyOwner {
@@ -49,6 +50,7 @@ contract TicketPaymaster is BasePaymaster {
 
     function _validatePaymasterUserOp(PackedUserOperation calldata userOp, bytes32, uint256 maxCost) internal virtual override returns (bytes memory context, uint256 validationData) {
         bytes calldata callData = userOp.callData;
+        if (callData.length < 136) revert InvalidCallDataLength(callData.length);
 
         address target;
         bytes4 innerSelector;
@@ -56,7 +58,7 @@ contract TicketPaymaster is BasePaymaster {
             target := calldataload(add(callData.offset, 4))
             let funcRelOffset := calldataload(add(callData.offset, 68))
             let funcAbsStart := add(add(callData.offset, 4), funcRelOffset)
-            innerSelector := calldataload(add(funcAbsStart, 32))
+            innerSelector := shr(224, calldataload(add(funcAbsStart, 32)))
         }
 
         if (target != address(ticketNFT)) revert InvalidTarget(target);

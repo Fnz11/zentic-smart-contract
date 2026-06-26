@@ -30,7 +30,9 @@ contract DeployBase is Script {
             ticketNFT.renounceRole(Roles.MINTER_ROLE, deployerAddress);
             ticketNFT.renounceRole(Roles.REDEEMER_ROLE, deployerAddress);
             ticketNFT.renounceRole(Roles.BURNER_ROLE, deployerAddress);
-            ticketNFT.renounceRole(bytes32(0), deployerAddress);
+            ticketNFT.renounceRole(ticketNFT.DEFAULT_ADMIN_ROLE(), deployerAddress);
+            console.log("WARNING: DEFAULT_ADMIN_ROLE renounced. No one can grant new roles.");
+            console.log("If opsAddress key is lost, contract is permanently locked.");
         }
 
         vm.stopBroadcast();
